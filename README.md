@@ -1,8 +1,8 @@
-# Class Manager — API de alunos
+# 🏫 Class Manager — CRUD de alunos
 
 API REST para operações básicas de cadastro de alunos, desenvolvida em Java com Spring Boot. A aplicação permite criar, consultar, atualizar e remover aluno (identificados por um ID gerado pelo sistema) através da manipulação de um banco de dados em memória. 
 
-## Tecnologias e arquitetura
+## 💻 Tecnologias e arquitetura
 
 - **Java 21** como linguagem e plataforma.
 - **Spring Boot 4.2.0** para configuração e inicialização da aplicação.
@@ -49,7 +49,7 @@ Na raiz do repositório, inicie a aplicação com o comando adequado ao seu sist
 
 Ao iniciar com a configuração padrão, a API fica disponível em `http://localhost:8080`. Mantenha o processo em execução enquanto testa as requisições. Para parar, use `Ctrl+C`.
 
-## Endpoints
+## 📍 Endpoints
 
 Todos os endpoints usam o prefixo `/students` e trabalham com JSON.
 
@@ -63,7 +63,7 @@ Todos os endpoints usam o prefixo `/students` e trabalham com JSON.
 
 Se o ID não existir, a consulta, atualização ou remoção retorna `404 Not Found`.
 
-### Formato dos dados
+### 👤 Formato dos dados
 
 Cada aluno contém nome completo, e-mail e número de matrícula. Por isso, os campos `fullName`, `email` e `registrationNumber` são obrigatórios no cadastro:
 
@@ -138,7 +138,7 @@ O documento OpenAPI está disponível em:
 http://localhost:8080/v3/api-docs
 ```
 
-## Futuras atualizações do projeto
+## 💡 Futuras atualizações
 
 - Integração com SQL, garantindo a persistência dos alunos com um banco de dados relacional
 - Implementação de autenticação, autorização, paginação, busca por matrícula e regras de unicidade de aluno.
