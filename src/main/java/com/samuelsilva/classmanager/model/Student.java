@@ -11,8 +11,7 @@ import java.util.Optional;
 @Entity
 @Getter
 @Setter
-@AllArgsConstructor
-@NoArgsConstructor
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class Student{
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
@@ -25,6 +24,12 @@ public class Student{
     @NotNull
     @NotBlank
     private String registrationNumber;  // TODO: definir formato da matrícula
+
+    public Student(String fullName, String email, String registrationNumber) {
+        this.fullName = fullName;
+        this.email = email;
+        this.registrationNumber = registrationNumber;
+    }
 
     public void update(Optional<String> fullName, Optional<String> email, Optional<String> registrationNumber) {
         fullName.ifPresent(this::setFullName);
