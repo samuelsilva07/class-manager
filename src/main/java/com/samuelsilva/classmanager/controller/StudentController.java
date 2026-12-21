@@ -42,7 +42,6 @@ public class StudentController {
                 .buildAndExpand(output.id())
                 .toUri();
         return ResponseEntity.created(location).body(output);
-
     }
 
     @PatchMapping("/{id}")
