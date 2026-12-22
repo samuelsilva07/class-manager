@@ -69,8 +69,8 @@ Cada aluno contém nome completo, e-mail e número de matrícula. Por isso, os c
 
 ```json
 {
-  "fullName": "Ana Souza",
-  "email": "ana.souza@example.com",
+  "fullName": "Samuel Silva",
+  "email": "samuel@exemplo.com",
   "registrationNumber": "A1234"
 }
 ```
@@ -80,15 +80,15 @@ A resposta inclui o `id` gerado:
 ```json
 {
   "id": 1,
-  "fullName": "Ana Souza",
-  "email": "ana.souza@example.com",
+  "fullName": "Samuel Silva",
+  "email": "samuel@exemplo.com",
   "registrationNumber": "A1234"
 }
 ```
 
 ### Exemplos com curl
 
-Cadastrar:
+Criação:
 
 ```bash
 curl -i -X POST http://localhost:8080/students \
@@ -96,19 +96,19 @@ curl -i -X POST http://localhost:8080/students \
   -d "{\"fullName\":\"Samuel Silva\",\"email\":\"samuel@example.com\",\"registrationNumber\":\"A1234\"}"
 ```
 
-Listar:
+Listagem:
 
 ```bash
 curl http://localhost:8080/students
 ```
 
-Consultar por ID:
+Consulta por ID:
 
 ```bash
 curl -i http://localhost:8080/students/1
 ```
 
-Atualizar campos:
+Atualização de campos:
 
 ```bash
 curl -i -X PATCH http://localhost:8080/students/1 \
@@ -116,7 +116,7 @@ curl -i -X PATCH http://localhost:8080/students/1 \
   -d "{\"fullName\":\"Samuel Pereira da Silva\",\"email\":\"samuel.silva@example.com\",\"registrationNumber\":\"A1234\"}"
 ```
 
-Remover:
+Remoção:
 
 ```bash
 curl -i -X DELETE http://localhost:8080/students/1
