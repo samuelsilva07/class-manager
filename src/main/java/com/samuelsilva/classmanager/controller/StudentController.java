@@ -4,6 +4,7 @@ import com.samuelsilva.classmanager.dto.StudentInputDTO;
 import com.samuelsilva.classmanager.dto.StudentOutputDTO;
 import com.samuelsilva.classmanager.dto.StudentUpdateDTO;
 import com.samuelsilva.classmanager.service.StudentService;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -34,7 +35,7 @@ public class StudentController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public ResponseEntity<StudentOutputDTO> save(@RequestBody StudentInputDTO input) {
+    public ResponseEntity<StudentOutputDTO> save(@RequestBody @Valid StudentInputDTO input) {
         StudentOutputDTO output = studentService.create(input);
         URI location =  ServletUriComponentsBuilder
                 .fromCurrentRequest()
