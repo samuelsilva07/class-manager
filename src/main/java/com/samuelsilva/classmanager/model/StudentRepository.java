@@ -1,6 +1,14 @@
 package com.samuelsilva.classmanager.model;
 
-import org.springframework.data.repository.CrudRepository;
+import java.util.Optional;
+import java.util.UUID;
 
-public interface StudentRepository extends CrudRepository<Student, Long> {
+public interface StudentRepository {
+    Iterable<Student> findAll();
+    Optional<Student> findById(UUID id);
+    Optional<Student> findByRegistrationNumber(String registrationNumber);
+    Student save(Student student);
+    boolean existsById(UUID id);
+    boolean existsByRegistrationNumber(String registrationNumber);
+    void deleteById(UUID id);
 }
