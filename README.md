@@ -1,39 +1,63 @@
-# 🏫 Class Manager — CRUD de alunos
+# 🏫 Class Manager
 
-API REST para operações básicas de cadastro de alunos, desenvolvida em Java com Spring Boot. A aplicação permite criar, consultar, atualizar e remover aluno (identificados por um ID gerado pelo sistema) através da manipulação de um banco de dados em memória. 
+API REST para cadastro e gerenciamento de alunos. O projeto oferece operações para criar, listar, consultar, atualizar parcialmente e remover alunos, com persistência em MySQL e identificadores UUID. A API também permite localizar um aluno pela matrícula e publica uma documentação interativa dos endpoints.
+
+## Funcionalidades
+
+- Cadastro de alunos com nome completo, e-mail e matrícula.
+- Listagem e consulta por id ou número de matrícula.
+- Atualização parcial dos dados e remoção de alunos.
+- Validação dos dados recebidos no cadastro e prevenção de matrículas duplicadas.
+- Respostas HTTP adequadas para sucesso, dados inválidos, registros inexistentes e matrícula já cadastrada.
+- Documentação interativa da API via Swagger UI.
 
 ## 💻 Tecnologias e arquitetura
 
-- **Java 21** como linguagem e plataforma.
-- **Spring Boot 4.2.0** para configuração e inicialização da aplicação.
-- **Spring Web MVC** para expor os endpoints REST.
-- **Spring Data JPA** para persistência e acesso a dados.
-- **H2** como banco de dados embarcado disponível em runtime. Sem configuração adicional, o Spring Boot utiliza um banco H2 em memória; os dados não devem ser considerados persistentes após o encerramento da aplicação.
-- **Springdoc OpenAPI** para disponibilizar a documentação interativa da API.
-- **Maven Wrapper** para executar o projeto sem instalar Maven separadamente.
-- **Lombok** para reduzir código repetitivo no modelo.
+- **Java 21:** linguagem e plataforma de execução.
+- **Spring Boot 4.2.0:** configura e inicializa a aplicação.
+- **Spring Web MVC:** recebe as requisições HTTP e expõe os recursos REST.
+- **Spring Boot Docker Compose:** integra a inicialização da aplicação aos serviços definidos no arquivo compose.yml.
+- **Spring Data JPA/Hibernate:** fazem o mapeamento objeto-relacional e a persistência. O banco usado pela configuração ativa é **MySQL 9.6**, executado em contêiner Docker.
+- **Jakarta Validation:** valida os campos obrigatórios e o formato do e-mail no cadastro.
+- **Lombok:** reduz código repetitivo na entidade de persistência.
+- **Springdoc OpenAPI:** gera a especificação OpenAPI e a interface Swagger UI.
+- **Maven Wrapper:** permite compilar, testar e executar o projeto sem instalar Maven separadamente.
 
-A implementação segue uma arquitetura em camadas:
+A aplicação separa as responsabilidades em camadas: `StudentController` converte HTTP em chamadas da aplicação; `StudentService` concentra as operações e regras, como impedir matrícula duplicada; `StudentRepository` abstrai a persistência do modelo; e `StudentDAO`, baseado em Spring Data, acessa as entidades JPA no MySQL. DTOs definem os formatos de entrada e saída, enquanto um mapper converte entre o modelo de domínio e a entidade persistida. Um tratamento global transforma erros conhecidos em respostas HTTP.
 
 ```text
-Cliente HTTP → StudentController → StudentService → StudentRepository → H2
-                                      ↕
-                             DTOs e modelo Student
+Cliente HTTP → StudentController → StudentService → StudentRepository → StudentDAO -> MySQL
+                                      ↕                                     ↕
+                             DTOs e modelo Student                     StudentEntity
 ```
 
-O controlador trata as requisições HTTP, a camada de serviço executa as operações, o repositório acessa os dados via JPA, e DTOs definem os formatos de entrada e saída. Um tratamento global converte aluno inexistente em resposta HTTP `404 Not Found`.
+O `compose.yml` configura somente o banco de dados. **A API não é empacotada em contêiner neste repositório**: ela roda na máquina host pelo Maven Wrapper, enquanto o MySQL roda no Docker.
 
 ## Pré-requisitos
 
-- **JDK 21** instalado e disponível no `PATH` (`java -version`).
-- Acesso à internet na primeira execução para o Maven Wrapper baixar o Maven e as dependências.
-- Um cliente HTTP para testar os endpoints, como `curl`, Postman ou Insomnia.
+- **JDK 21**, disponível no `PATH` (`java -version`).
+- **Docker Engine** com suporte ao comando `docker compose` e o serviço Docker em execução. No Windows e macOS, o Docker Desktop atende a esse requisito.
+- **Git**, caso ainda seja necessário clonar o repositório.
+- Um cliente HTTP, como `curl`, Postman ou Insomnia, para testar a API.
+- Acesso à internet na primeira execução, para baixar o Maven e as dependências do projeto.
 
-Não é necessário instalar Maven nem configurar um servidor de banco de dados: o projeto inclui o Maven Wrapper e o H2.
+Não é necessário instalar Maven nem MySQL localmente. O Compose inicia o banco e cria o volume Docker usado para persistir os seus dados.
 
-## Executar a aplicação
+## Inicialização
 
-Na raiz do repositório, inicie a aplicação com o comando adequado ao seu sistema:
+Na raiz do repositório, inicie o banco:
+
+```bash
+docker compose up -d
+```
+
+Confirme que o contêiner está em execução:
+
+```bash
+docker compose ps
+```
+
+Inicie a API em outro terminal, também na raiz do projeto:
 
 **Windows (PowerShell):**
 
@@ -47,101 +71,121 @@ Na raiz do repositório, inicie a aplicação com o comando adequado ao seu sist
 ./mvnw spring-boot:run
 ```
 
-Ao iniciar com a configuração padrão, a API fica disponível em `http://localhost:8080`. Mantenha o processo em execução enquanto testa as requisições. Para parar, use `Ctrl+C`.
+O Spring Boot está integrado ao Compose e também consegue iniciar o serviço definido em `compose.yml` durante a inicialização da aplicação, desde que o Docker esteja disponível. O comando explícito `docker compose up -d` permite verificar e iniciar o banco antes de executar a API.
+
+Quando a inicialização terminar, a API estará disponível em `http://localhost:8080`. Mantenha o processo da aplicação ativo enquanto testa as rotas. Para encerrá-lo, use `Ctrl+C`.
+
+Para consultar os logs do banco:
+
+```bash
+docker compose logs -f registration-database
+```
+
+Ao terminar, pare os contêineres com:
+
+```bash
+docker compose down
+```
+
+Os dados do MySQL são mantidos no volume `registration_data` entre reinicializações. Para apagar também o banco persistido, use `docker compose down -v`; **essa operação remove os dados do volume**.
 
 ## 📍 Endpoints
 
-Todos os endpoints usam o prefixo `/students` e trabalham com JSON.
+Todas as rotas usam JSON, exceto quando indicado, e têm o prefixo `/students`.
 
-| Método | Rota | Descrição | Resposta de sucesso |
-|---|---|---|---|
-| `GET` | `/students` | Lista os alunos cadastrados | `200 OK` |
-| `GET` | `/students/{id}` | Consulta um aluno pelo ID | `200 OK` |
-| `POST` | `/students` | Cadastra um aluno | `201 Created` |
-| `PATCH` | `/students/{id}` | Atualiza os campos informados | `200 OK` |
-| `DELETE` | `/students/{id}` | Remove um aluno | `204 No Content` |
+| Método | Rota | Descrição                      | Sucesso |
+|---|---|--------------------------------|---|
+| `GET` | `/students` | Lista os alunos                | `200 OK` |
+| `GET` | `/students/{id}` | Consulta por ÍD único          | `200 OK` |
+| `GET` | `/students/registration/{registrationNumber}` | Consulta por matrícula         | `200 OK` |
+| `POST` | `/students` | Cadastra um aluno              | `201 Created` |
+| `PATCH` | `/students/{id}` | Atualiza parcialmente um aluno | `200 OK` |
+| `DELETE` | `/students/{id}` | Remove um aluno                | `204 No Content` |
 
-Se o ID não existir, a consulta, atualização ou remoção retorna `404 Not Found`.
+Os identificadores `{id}` são UUIDs gerados pelo sistema. No cadastro, `fullName`, `email` e `registrationNumber` são obrigatórios; o e-mail deve ter formato válido. Uma matrícula já cadastrada resulta em `409 Conflict`, campos inválidos no cadastro em `400 Bad Request`, e consultas, alterações ou remoções de alunos inexistentes em `404 Not Found`. O e-mail e a matrícula também têm restrição de unicidade na entidade persistida.
 
-### 👤 Formato dos dados
-
-Cada aluno contém nome completo, e-mail e número de matrícula. Por isso, os campos `fullName`, `email` e `registrationNumber` são obrigatórios no cadastro:
+O corpo de cadastro usa este formato:
 
 ```json
 {
   "fullName": "Samuel Silva",
-  "email": "samuel@exemplo.com",
+  "email": "samuelsilva@example.com",
   "registrationNumber": "A1234"
 }
 ```
 
-A resposta inclui o `id` gerado:
+A resposta de criação contém os mesmos dados e o UUID gerado. A resposta também inclui um cabeçalho `Location` apontando para o recurso criado:
 
 ```json
 {
-  "id": 1,
+  "id": "550e8400-e29b-41d4-a716-446655440000",
   "fullName": "Samuel Silva",
-  "email": "samuel@exemplo.com",
+  "email": "samuelsilva@example.com",
   "registrationNumber": "A1234"
+}
+```
+
+No `PATCH`, envie somente os campos que deseja alterar. Por exemplo:
+
+```json
+{
+  "fullName": "Samuel Pereira da Silva"
 }
 ```
 
 ### Exemplos com curl
 
-Criação:
+Crie um aluno:
 
 ```bash
 curl -i -X POST http://localhost:8080/students \
   -H "Content-Type: application/json" \
-  -d "{\"fullName\":\"Samuel Silva\",\"email\":\"samuel@example.com\",\"registrationNumber\":\"A1234\"}"
+  -d '{"fullName":"Samuel Silva","email":"samuelsilva@example.com","registrationNumber":"A1234"}'
 ```
 
-Listagem:
+Copie o `id` retornado para consultar o aluno:
+
+```bash
+curl http://localhost:8080/students/550e8400-e29b-41d4-a716-446655440000
+```
+
+Liste os alunos:
 
 ```bash
 curl http://localhost:8080/students
 ```
 
-Consulta por ID:
+Busque pela matrícula:
 
 ```bash
-curl -i http://localhost:8080/students/1
+curl http://localhost:8080/students/registration/A1234
 ```
 
-Atualização de campos:
+Atualize parcialmente o aluno:
 
 ```bash
-curl -i -X PATCH http://localhost:8080/students/1 \
+curl -i -X PATCH http://localhost:8080/students/550e8400-e29b-41d4-a716-446655440000 \
   -H "Content-Type: application/json" \
-  -d "{\"fullName\":\"Samuel Pereira da Silva\",\"email\":\"samuel.silva@example.com\",\"registrationNumber\":\"A1234\"}"
+  -d '{"fullName":"Samuel Pereira da Silva"}'
 ```
 
-Remoção:
+Remova o aluno:
 
 ```bash
-curl -i -X DELETE http://localhost:8080/students/1
+curl -i -X DELETE http://localhost:8080/students/550e8400-e29b-41d4-a716-446655440000
 ```
 
-Os exemplos pressupõem que o aluno de ID `1` exista para as operações de consulta, atualização e remoção. O modelo possui anotações de formato para alguns campos, mas o controlador atual não ativa validação automática dos corpos das requisições; não se deve presumir que todas as entradas inválidas serão rejeitadas com uma resposta de validação padronizada.
+Em PowerShell, use `curl.exe` no lugar de `curl` caso o nome esteja associado ao alias `Invoke-WebRequest`.
 
-## Documentação OpenAPI
+## Documentação interativa
 
-Com a aplicação em execução, a interface Swagger UI do Springdoc normalmente pode ser acessada em:
+Com a aplicação em execução, acesse:
 
-```text
-http://localhost:8080/swagger-ui/index.html
-```
-
-O documento OpenAPI está disponível em:
-
-```text
-http://localhost:8080/v3/api-docs
-```
+- **Swagger UI:** `http://localhost:8080/swagger-ui/index.html`
+- **Especificação OpenAPI:** `http://localhost:8080/v3/api-docs`
 
 ## 💡 Futuras atualizações
 
-- Integração com SQL, garantindo a persistência dos alunos com um banco de dados relacional
-- Implementação de autenticação, autorização, paginação, busca por matrícula e regras de unicidade de aluno.
-- Adição de validação automática dos DTOs.
+- Adição do ecossistema Java na inicialização do contêiner
 - Criação de testes com JUnit para garantir a integridade e segurança do projeto.
 - Criação de front-end conectado a aplicação, para criar uma interface acessível e funcional para qualquer usuário
