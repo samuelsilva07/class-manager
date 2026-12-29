@@ -4,11 +4,13 @@ import com.samuelsilva.classmanager.dto.StudentInputDTO;
 import com.samuelsilva.classmanager.dto.StudentOutputDTO;
 import com.samuelsilva.classmanager.dto.StudentUpdateDTO;
 
+import java.util.UUID;
+
 public interface StudentService {
     Iterable<StudentOutputDTO> findAll();
-    StudentOutputDTO findById(Long id);
-    // TODO: StudentOutputDTO findByRegistrationNumber(String registrationNumber);
+    StudentOutputDTO findById(UUID id);
+    StudentOutputDTO findByRegistrationNumber(String registrationNumber);
     StudentOutputDTO create(StudentInputDTO studentInputDTO);
-    StudentOutputDTO update(Long id, StudentUpdateDTO input);
-    void deleteById(Long id);
+    StudentOutputDTO update(UUID id, StudentUpdateDTO input);
+    void deleteById(UUID id);
 }
