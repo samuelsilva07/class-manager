@@ -1,34 +1,36 @@
 package com.samuelsilva.classmanager.model;
 
 import jakarta.persistence.*;
-import jakarta.validation.constraints.Email;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
 import lombok.*;
+import org.springframework.util.Assert;
 
 import java.util.Optional;
+import java.util.UUID;
 
-@Entity
 @Getter
 @Setter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class Student{
-    @Id
-    @GeneratedValue(strategy = GenerationType.AUTO)
-    private Long id;
-    @NonNull
-    protected String fullName;
-    @Email
-    @NonNull
-    protected String email;
-    @NotNull
-    @NotBlank
+    private UUID id;
+    private String fullName;
+    private String email;
     private String registrationNumber;  // TODO: definir formato da matrícula
 
-    public Student(String fullName, String email, String registrationNumber) {
+    public Student(UUID id, String fullName, String email, String registrationNumber) {
+        this.id = id;
+
+        Assert.notNull(fullName, "Name must not be null");
         this.fullName = fullName;
+
+        Assert.notNull(email, "Email must not be null");
         this.email = email;
+
+        Assert.notNull(registrationNumber, "Registration number must not be null");
         this.registrationNumber = registrationNumber;
+    }
+
+    public Student(String fullName, String email, String registrationNumber) {
+        this(null, fullName, email, registrationNumber);
     }
 
     public void update(Optional<String> fullName, Optional<String> email, Optional<String> registrationNumber) {
