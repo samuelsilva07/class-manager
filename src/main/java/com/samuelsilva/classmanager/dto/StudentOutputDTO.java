@@ -2,8 +2,10 @@ package com.samuelsilva.classmanager.dto;
 
 import com.samuelsilva.classmanager.model.Student;
 
+import java.util.UUID;
+
 public record StudentOutputDTO(
-        Long id,
+        UUID id,
         String fullName,
         String email,
         String registrationNumber) {
