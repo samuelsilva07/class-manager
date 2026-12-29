@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.net.URI;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/students")
@@ -29,8 +30,13 @@ public class StudentController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<StudentOutputDTO> findById(@PathVariable Long id) {
+    public ResponseEntity<StudentOutputDTO> findById(@PathVariable UUID id) {
         return ResponseEntity.ok(studentService.findById(id));
+    }
+
+    @GetMapping("/registration/{registrationNumber}")
+    public ResponseEntity<StudentOutputDTO> findByRegistrationNumber(@PathVariable String registrationNumber) {
+        return ResponseEntity.ok(studentService.findByRegistrationNumber(registrationNumber));
     }
 
     @PostMapping
@@ -46,14 +52,14 @@ public class StudentController {
     }
 
     @PatchMapping("/{id}")
-    public ResponseEntity<StudentOutputDTO> update(@PathVariable Long id, @RequestBody StudentUpdateDTO input) {
+    public ResponseEntity<StudentOutputDTO> update(@PathVariable UUID id, @RequestBody StudentUpdateDTO input) {
         StudentOutputDTO updatedStudent = studentService.update(id, input);
         return ResponseEntity.ok(updatedStudent);
     }
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public ResponseEntity<Void> delete(@PathVariable Long id) {
+    public ResponseEntity<Void> delete(@PathVariable UUID id) {
         studentService.deleteById(id);
         return ResponseEntity.noContent().build();
     }
