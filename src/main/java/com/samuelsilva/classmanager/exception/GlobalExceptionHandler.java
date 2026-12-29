@@ -18,8 +18,6 @@ public class GlobalExceptionHandler {
         return e.getMessage();
     }
 
-    // TODO: investigar falha de build
-
     @ExceptionHandler(MethodArgumentNotValidException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public ResponseEntity<Map<String, String>> handleMethodArgumentNotValidException(MethodArgumentNotValidException e) {
@@ -28,5 +26,11 @@ public class GlobalExceptionHandler {
                 errors.put(error.getField(), error.getDefaultMessage())
         );
         return ResponseEntity.badRequest().body(errors);
+    }
+
+    @ExceptionHandler(StudentAlreadyExistsException.class)
+    @ResponseStatus(HttpStatus.CONFLICT)
+    public String handleStudentAlreadyExists(StudentAlreadyExistsException e) {
+        return e.getMessage();
     }
 }
