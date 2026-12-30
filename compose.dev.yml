@@ -1,0 +1,4 @@
+services:
+  registration-database:
+    ports:
+      - "127.0.0.1:3307:3306"
